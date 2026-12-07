@@ -118,6 +118,15 @@ def test_without_cacheprovider(ourtester):
     out.assert_outcomes(passed=1, failed=0)
 
 
+def test_using_last_without_cacheprovider(ourtester):
+    out = ourtester.runpytest("-p", "no:cacheprovider", "--randomly-seed=last")
+
+    assert out.ret == pytest.ExitCode.USAGE_ERROR
+    out.stderr.fnmatch_lines(
+        ["ERROR: The cacheprovider plugin is required to use 'last'"]
+    )
+
+
 def test_undecodable_filename(ourtester):
     path = ourtester.path / "test_\udcff.py"
     try:
