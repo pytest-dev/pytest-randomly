@@ -742,10 +742,12 @@ def test_model_bakery(ourtester):
         from model_bakery.random_gen import gen_slug
 
         def test_a():
-            assert gen_slug(10) == 'whwhAKeQYE'
+            assert gen_slug(10) == 'lSd8dn-sK9'
 
         def test_b():
-            assert gen_slug(10) == 'o2N4p5UAXd'
+            # typos: off
+            assert gen_slug(10) == 'ZJOC1NKIyM'
+            # typos: on
         """
     )
 
@@ -837,9 +839,8 @@ def test_failing_import(testdir):
     modcol = testdir.getmodulecol("import alksdjalskdjalkjals")
     assert modcol.instance is None
 
-    modcol = testdir.getmodulecol("pytest_plugins='xasdlkj',")
-    with pytest.raises(ImportError):
-        modcol.obj  # noqa: B018
+    with pytest.raises(pytest.UsageError, match="xasdlkj"):
+        testdir.getmodulecol("pytest_plugins='xasdlkj',")
 
 
 def test_entrypoint_injection(pytester, monkeypatch):
