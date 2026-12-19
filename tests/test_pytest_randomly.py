@@ -419,6 +419,31 @@ def test_test_functions_reordered(ourtester):
     ]
 
 
+def test_functions_separated_by_class_keep_subset_order(ourtester):
+    ourtester.makepyfile(
+        test_one="""
+        def test_a():
+            pass
+
+        class TestGroup:
+            def test_group(self):
+                pass
+
+        def test_b():
+            pass
+        """
+    )
+    args = ["-v", "--randomly-seed=18"]
+    subset = ourtester.runpytest(*args, "test_one.py::test_a", "test_one.py::test_b")
+    subset.assert_outcomes(passed=2)
+    full = ourtester.runpytest(*args)
+    full.assert_outcomes(passed=3)
+
+    expected = ["test_one.py::test_b PASSED", "test_one.py::test_a PASSED"]
+    subset.stdout.fnmatch_lines(expected)
+    full.stdout.fnmatch_lines(expected)
+
+
 def test_test_functions_reordered_when_randomness_in_module(ourtester):
     ourtester.makepyfile(
         test_one="""
