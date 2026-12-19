@@ -260,10 +260,19 @@ def _shuffle_by_class(items: list[Item], seed: int) -> list[Item]:
     def _item_key(item: Item) -> int:
         return _crc32(f"{seed}::{item.nodeid}")
 
+    # Module-level functions can be separated by classes in the source.
+    # Shuffle them together so selecting a subset preserves their order.
+    functions: list[Item] = []
     for klass, group in groupby(items, _get_cls):
-        klass_items = list(group)
+        if klass is None:
+            functions.extend(group)
+        else:
+            klasses_items.append((klass, list(group)))
+    if functions:
+        klasses_items.append((None, functions))
+
+    for _, klass_items in klasses_items:
         klass_items.sort(key=_item_key)
-        klasses_items.append((klass, klass_items))
 
     def _cls_key(klass_items: tuple[type[Any] | None, list[Item]]) -> int:
         klass, items = klass_items
