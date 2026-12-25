@@ -966,3 +966,154 @@ def test_crc32_surrogates():
     their UTF-8 surrogatepass bytes instead of raising UnicodeEncodeError.
     """
     assert pytest_randomly._crc32("a\udcffb") == crc32(b"a\xed\xb3\xbfb")
+
+
+def test_randomly_reorganize_false_class(ourtester):
+    ourtester.makepyfile(
+        test_one="""
+        import pytest
+
+        @pytest.mark.randomly(reorganize=False)
+        class TestOrdered:
+            def test_1(self):
+                pass
+
+            def test_2(self):
+                pass
+
+            def test_3(self):
+                pass
+
+            def test_4(self):
+                pass
+
+        class TestShuffled:
+            def test_1(self):
+                pass
+
+            def test_2(self):
+                pass
+
+            def test_3(self):
+                pass
+
+            def test_4(self):
+                pass
+        """
+    )
+    out = ourtester.runpytest("-v", "--strict-markers", "--randomly-seed=1")
+    out.assert_outcomes(passed=8)
+    ordered = [line.split()[0] for line in out.outlines if "TestOrdered::" in line]
+    assert ordered == [
+        "test_one.py::TestOrdered::test_1",
+        "test_one.py::TestOrdered::test_2",
+        "test_one.py::TestOrdered::test_3",
+        "test_one.py::TestOrdered::test_4",
+    ]
+    shuffled = [line.split()[0] for line in out.outlines if "TestShuffled::" in line]
+    assert shuffled != [
+        "test_one.py::TestShuffled::test_1",
+        "test_one.py::TestShuffled::test_2",
+        "test_one.py::TestShuffled::test_3",
+        "test_one.py::TestShuffled::test_4",
+    ]
+
+
+def test_randomly_reorganize_false_module(ourtester):
+    ourtester.makepyfile(
+        test_ordered="""
+        import pytest
+
+        pytestmark = pytest.mark.randomly(reorganize=False)
+
+        def test_a():
+            pass
+
+        def test_b():
+            pass
+
+        class TestFirst:
+            def test_1(self):
+                pass
+
+            def test_2(self):
+                pass
+
+        class TestSecond:
+            def test_1(self):
+                pass
+
+            def test_2(self):
+                pass
+        """,
+        test_shuffled="""
+        def test_1():
+            pass
+
+        def test_2():
+            pass
+
+        def test_3():
+            pass
+
+        def test_4():
+            pass
+        """,
+    )
+    out = ourtester.runpytest("-v", "--strict-markers", "--randomly-seed=1")
+    out.assert_outcomes(passed=10)
+    ordered = [
+        line.split()[0] for line in out.outlines if line.startswith("test_ordered.py::")
+    ]
+    assert ordered == [
+        "test_ordered.py::test_a",
+        "test_ordered.py::test_b",
+        "test_ordered.py::TestFirst::test_1",
+        "test_ordered.py::TestFirst::test_2",
+        "test_ordered.py::TestSecond::test_1",
+        "test_ordered.py::TestSecond::test_2",
+    ]
+    shuffled = [
+        line.split()[0]
+        for line in out.outlines
+        if line.startswith("test_shuffled.py::")
+    ]
+    assert shuffled != [
+        "test_shuffled.py::test_1",
+        "test_shuffled.py::test_2",
+        "test_shuffled.py::test_3",
+        "test_shuffled.py::test_4",
+    ]
+
+
+def test_randomly_reorganize_true_shuffles(ourtester):
+    ourtester.makepyfile(
+        test_one="""
+        import pytest
+
+        @pytest.mark.randomly(reorganize=True)
+        class TestExplicitlyShuffled:
+            def test_1(self):
+                pass
+
+            def test_2(self):
+                pass
+
+            def test_3(self):
+                pass
+
+            def test_4(self):
+                pass
+        """
+    )
+    out = ourtester.runpytest("-v", "--strict-markers", "--randomly-seed=1")
+    out.assert_outcomes(passed=4)
+    shuffled = [
+        line.split()[0] for line in out.outlines if "TestExplicitlyShuffled::" in line
+    ]
+    assert shuffled != [
+        "test_one.py::TestExplicitlyShuffled::test_1",
+        "test_one.py::TestExplicitlyShuffled::test_2",
+        "test_one.py::TestExplicitlyShuffled::test_3",
+        "test_one.py::TestExplicitlyShuffled::test_4",
+    ]
