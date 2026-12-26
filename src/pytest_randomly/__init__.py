@@ -14,7 +14,7 @@ from _pytest.config import Config
 from _pytest.config.argparsing import Parser
 from _pytest.fixtures import SubRequest
 from _pytest.nodes import Item
-from pytest import Collector, Session, fixture, hookimpl
+from pytest import Collector, Session, UsageError, fixture, hookimpl
 
 # factory-boy
 try:
@@ -127,9 +127,8 @@ def pytest_configure(config: Config) -> None:
 
     seed_value = config.getoption("randomly_seed")
     if seed_value == "last":
-        assert hasattr(config, "cache"), (
-            "The cacheprovider plugin is required to use 'last'"
-        )
+        if not hasattr(config, "cache"):
+            raise UsageError("The cacheprovider plugin is required to use 'last'")
         assert config.cache is not None
         seed = config.cache.get("randomly_seed", make_seed())
     elif seed_value == "default":
