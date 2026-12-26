@@ -228,15 +228,15 @@ wheels = [
 
 [[package]]
 name = "model-bakery"
-version = "1.25.1"
+version = "1.26.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "django", version = "5.2.20", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "django", version = "6.1.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/27/e1/ba1654f0aeb53b58361b6cade8903ebb1dae8fcae2a2d3d43ccfcad11928/model_bakery-1.25.1.tar.gz", hash = "sha256:7bc5a94e5383bc3854a144362fe8e4237d33fd24fde0f935ab5a02c0f65358c9", size = 31774, upload-time = "2026-12-12T09:55:14.96Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/50/32/3ddb7c7ce694924e59c38eed1f2931625ced360f44d5897e45c54caf4e4b/model_bakery-1.26.0.tar.gz", hash = "sha256:945d1776d1f687caa2255fd230ae7ff3ff629764e7cf6f2a14612af28fb5a695", size = 31728, upload-time = "2026-12-24T11:54:24.543Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c7/0e/5b986161b942b696a137fd54f9fc3cc687c69c8978e2f36b8df90de3dc12/model_bakery-1.25.1-py3-none-any.whl", hash = "sha256:1476c1b0228e54b3ed008fa90753b2d75088935021a0f78b0a5f84f7714ee72e", size = 33200, upload-time = "2026-12-12T09:55:13.727Z" },
+    { url = "https://files.pythonhosted.org/packages/0b/5b/c47c92e14e5b65d30271c8040e00bcdb80cdc0c1c6cfdb61627b738b5ddf/model_bakery-1.26.0-py3-none-any.whl", hash = "sha256:cf9592eb4375735d06b506fe2bf7d97b63500bcce91797661162ae68e29272e4", size = 33139, upload-time = "2026-12-24T11:54:23.422Z" },
 ]
 
 [[package]]
@@ -430,11 +430,11 @@ wheels = [
 
 [[package]]
 name = "pygments"
-version = "2.21.0"
+version = "2.21.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/49/2e/ced460408999b33da6b31b0021b0f37d329e202d4169aeb164493778f25b/pygments-2.21.0.tar.gz", hash = "sha256:610ca751c9bc2492b38eb9a38a7fbc93edbbb2d7182edaf34e66ae493dee5c8c", size = 5005329, upload-time = "2026-08-17T08:02:48.824Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/79/ed/5d12f19e8ad5e6a2ba0e1e10cdb1de6ee77a266065dc893645412aeb82bc/pygments-2.21.1.tar.gz", hash = "sha256:53c6f74de0141a082ac434e208b3f467b4698804b75b40e5e1570f331b04243d", size = 5025033, upload-time = "2026-12-22T15:22:01.358Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/71/46/17f022dd3e953bf20a04a028a21ec746d942f8d2af30fa0f124fa0e6a684/pygments-2.21.0-py3-none-any.whl", hash = "sha256:2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9", size = 1250147, upload-time = "2026-08-17T08:02:44.912Z" },
+    { url = "https://files.pythonhosted.org/packages/1e/69/7571ad1e4f4bc84a53d917d18e4cf0b75c2c71b2ee5baeb44637a91c47f6/pygments-2.21.1-py3-none-any.whl", hash = "sha256:25abec17e464ad42ce80606a0f2f9d9097c59868e168ec41f28620c1d74f15e6", size = 1256096, upload-time = "2026-12-22T15:21:59.604Z" },
 ]
 
 [[package]]
