@@ -13,8 +13,8 @@ from zlib import crc32
 from _pytest.config import Config
 from _pytest.config.argparsing import Parser
 from _pytest.fixtures import SubRequest
-from _pytest.nodes import Item
-from pytest import Collector, Session, fixture, hookimpl
+from _pytest.nodes import Item, Node
+from pytest import Class, Collector, Module, Session, fixture, hookimpl
 
 # factory-boy
 try:
@@ -117,6 +117,10 @@ def pytest_addoption(parser: Parser) -> None:
 
 
 def pytest_configure(config: Config) -> None:
+    config.addinivalue_line(
+        "markers",
+        "randomly(reorganize=True): configure pytest-randomly behavior on a test class or module.",
+    )
     if config.pluginmanager.hasplugin("xdist"):
         config.pluginmanager.register(XdistHooks())
 
@@ -224,17 +228,25 @@ def pytest_collection_modifyitems(
     return (yield)
 
 
+def _has_reorganize_disabled(node: Node | None) -> bool:
+    if node is None:
+        return False
+    for marker in node.own_markers:
+        if marker.name == "randomly" and marker.kwargs.get("reorganize") is False:
+            return True
+    return False
+
+
 def _reorganize_items(config: Config, items: list[Item]) -> None:
     seed = _reseed(config)
 
     modules_items: list[tuple[ModuleType | None, list[Item]]] = []
     for module, group in groupby(items, _get_module):
-        modules_items.append(
-            (
-                module,
-                _shuffle_by_class(list(group), seed),
-            )
-        )
+        module_items = list(group)
+        module_node = module_items[0].getparent(Module)
+        if not _has_reorganize_disabled(module_node):
+            module_items = _shuffle_by_class(module_items, seed)
+        modules_items.append((module, module_items))
 
     def _module_key(module_item: tuple[ModuleType | None, list[Item]]) -> int:
         module, _items = module_item
@@ -262,7 +274,9 @@ def _shuffle_by_class(items: list[Item], seed: int) -> list[Item]:
 
     for klass, group in groupby(items, _get_cls):
         klass_items = list(group)
-        klass_items.sort(key=_item_key)
+        class_node = klass_items[0].getparent(Class) if klass is not None else None
+        if not _has_reorganize_disabled(class_node):
+            klass_items.sort(key=_item_key)
         klasses_items.append((klass, klass_items))
 
     def _cls_key(klass_items: tuple[type[Any] | None, list[Item]]) -> int:

@@ -172,8 +172,33 @@ altogether, you can use the ``-p`` argument, for example:
 Avoid reordering some tests
 ---------------------------
 
-To fix the order of some tests, use the ``pytest-order`` plugin.
-See its `documentation section <https://pytest-order.readthedocs.io/en/latest/other_plugins.html#pytest-randomly>`__ on usage with pytest-randomly.
+You can disable shuffling for a specific test class or module with the
+``@pytest.mark.randomly(reorganize=False)`` marker:
+
+.. code-block:: python
+
+    import pytest
+
+
+    @pytest.mark.randomly(reorganize=False)
+    class TestOrdered:
+        def test_first(self): ...
+
+        def test_second(self): ...
+
+To preserve the order of all classes and tests within a module, set
+``pytestmark`` at module level:
+
+.. code-block:: python
+
+    import pytest
+
+    pytestmark = pytest.mark.randomly(reorganize=False)
+
+For finer-grained ordering rules across modules or individual tests, see the
+``pytest-order`` plugin and its
+`documentation section <https://pytest-order.readthedocs.io/en/latest/other_plugins.html#pytest-randomly>`__
+on usage with pytest-randomly.
 
 Entry Point
 ===========
