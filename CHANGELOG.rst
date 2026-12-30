@@ -2,6 +2,11 @@
 Changelog
 =========
 
+Unreleased
+----------
+
+* Fall back to a fresh seed when ``--randomly-seed=last`` finds a non-integer in the pytest cache.
+
 5.1.0 (2026-11-08)
 ------------------
 
