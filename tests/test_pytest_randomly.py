@@ -169,6 +169,20 @@ def test_using_last_explicit_seed(ourtester):
     out.stdout.fnmatch_lines(["Using --randomly-seed=33"])
 
 
+@pytest.mark.parametrize("cached", ["null", '"not a seed"', "true", "1.5", "[]"])
+def test_invalid_cached_seed_uses_a_fresh_seed(simpletester, cached):
+    simpletester.runpytest("--randomly-seed=33").assert_outcomes(passed=1)
+    cache = simpletester.path / ".pytest_cache" / "v" / "randomly_seed"
+    cache.write_text(cached, encoding="utf-8")
+
+    with mock.patch.object(pytest_randomly, "make_seed", return_value=42):
+        out = simpletester.runpytest("--randomly-seed=last")
+
+    out.assert_outcomes(passed=1)
+    out.stdout.fnmatch_lines(["Using --randomly-seed=42"])
+    assert cache.read_text(encoding="utf-8") == "42"
+
+
 def test_passing_nonsense_for_randomly_seed(ourtester):
     ourtester.makepyfile(
         test_one="""

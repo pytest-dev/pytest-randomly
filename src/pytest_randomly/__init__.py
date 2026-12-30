@@ -131,7 +131,9 @@ def pytest_configure(config: Config) -> None:
             "The cacheprovider plugin is required to use 'last'"
         )
         assert config.cache is not None
-        seed = config.cache.get("randomly_seed", make_seed())
+        cached_seed = config.cache.get("randomly_seed", None)
+        # A cache entry can be valid JSON without being a usable integer seed.
+        seed = cached_seed if type(cached_seed) is int else make_seed()
     elif seed_value == "default":
         seed = make_seed()
     else:
